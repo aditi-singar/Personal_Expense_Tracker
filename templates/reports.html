@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports - ExpenseTrack</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar">
+
+            <h4 class="logo">ExpenseTrack</h4>
+
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('dashboard') }}">Transactions</a>
+                <a href="{{ url_for('add_income') }}">Add Income</a>
+                <a href="{{ url_for('add_expense') }}">Add Expense</a>
+                <a href="{{ url_for('reports') }}" class="active">Reports</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </nav>
+
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 main-content">
+
+            <h2>Financial Reports</h2>
+
+            <p class="text-muted">
+                Welcome, {{ username }}! Here's your financial analysis.
+            </p>
+
+            <!-- Summary Cards -->
+            <div class="row mt-4">
+
+                <div class="col-md-4 mb-3">
+                    <div class="summary-card balance">
+                        <h5>Remaining Balance</h5>
+                        <h2>₹{{ "%.2f"|format(balance) }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="summary-card income">
+                        <h5>Total Income</h5>
+                        <h2>₹{{ "%.2f"|format(total_income) }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="summary-card expense">
+                        <h5>Total Expenses</h5>
+                        <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Expense Category Chart -->
+            <div class="row mt-4">
+
+                <div class="col-md-6 mb-4">
+                    <div class="transaction-box h-100">
+
+                        <h4>Category-wise Expenses</h4>
+
+                        {% if category_expenses %}
+
+                        <canvas id="categoryChart"></canvas>
+
+                        {% else %}
+
+                        <p class="text-muted mt-4">
+                            No expense records available yet.
+                        </p>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <!-- Monthly Chart -->
+                <div class="col-md-6 mb-4">
+                    <div class="transaction-box h-100">
+
+                        <h4>Monthly Income vs Expenses</h4>
+
+                        {% if monthly_reports %}
+
+                        <canvas id="monthlyChart"></canvas>
+
+                        {% else %}
+
+                        <p class="text-muted mt-4">
+                            No monthly records available yet.
+                        </p>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Category Table -->
+            <div class="transaction-box mt-3">
+
+                <h4>Expense Breakdown</h4>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover mt-3">
+
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Total Expenses</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in category_expenses %}
+
+                            <tr>
+                                <td>{{ item['category'] }}</td>
+                                <td class="text-danger">
+                                    ₹{{ "%.2f"|format(item['total']) }}
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">
+                                    No expenses found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- Monthly Report Table -->
+            <div class="transaction-box mt-4">
+
+                <h4>Monthly Financial Summary</h4>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover mt-3">
+
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Income</th>
+                                <th>Expenses</th>
+                                <th>Monthly Balance</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in monthly_reports %}
+
+                            <tr>
+                                <td>{{ item['month'] }}</td>
+
+                                <td class="text-success">
+                                    ₹{{ "%.2f"|format(item['income']) }}
+                                </td>
+
+                                <td class="text-danger">
+                                    ₹{{ "%.2f"|format(item['expenses']) }}
+                                </td>
+
+                                <td>
+                                    ₹{{ "%.2f"|format(item['income'] - item['expenses']) }}
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    No monthly records available.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script>
+
+{% if category_expenses %}
+
+const categoryLabels = {{ category_expenses | map(attribute='category') | list | tojson }};
+const categoryValues = {{ category_expenses | map(attribute='total') | list | tojson }};
+
+new Chart(document.getElementById('categoryChart'), {
+    type: 'pie',
+    data: {
+        labels: categoryLabels,
+        datasets: [{
+            data: categoryValues
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+{% endif %}
+
+
+{% if monthly_reports %}
+
+const monthlyLabels = {{ monthly_reports | map(attribute='month') | list | tojson }};
+const monthlyIncome = {{ monthly_reports | map(attribute='income') | list | tojson }};
+const monthlyExpenses = {{ monthly_reports | map(attribute='expenses') | list | tojson }};
+
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+        labels: monthlyLabels,
+        datasets: [
+            {
+                label: 'Income',
+                data: monthlyIncome
+            },
+            {
+                label: 'Expenses',
+                data: monthlyExpenses
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+{% endif %}
+
+</script>
+
+</body>
+</html>

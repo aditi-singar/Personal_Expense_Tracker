@@ -1,0 +1,26 @@
+# Virtual Environment
+venv/
+__pycache__/
+*.pyc
+
+# Environment Variables
+.env
+
+# Database
+*.db
+*.sqlite3
+
+# Python Cache
+.pytest_cache/
+
+# System Files
+.DS_Store
+
+# Project Backup
+*.zip
+
+# AWS Private Keys
+*.pem
+
+# Logs
+*.log

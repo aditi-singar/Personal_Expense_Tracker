@@ -1,0 +1,127 @@
+
+/* General styling */
+
+body {
+    background-color: #f4f6fb;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+/* Sidebar */
+
+.sidebar {
+    background-color: #20243a;
+    min-height: 100vh;
+    padding: 25px 20px;
+}
+
+.logo {
+    color: white;
+    margin-bottom: 40px;
+    font-weight: bold;
+}
+
+.sidebar nav a {
+    display: block;
+    color: #cbd0df;
+    text-decoration: none;
+    padding: 13px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background-color: #6259d9;
+    color: white;
+}
+
+/* Main content */
+
+.main-content {
+    padding: 35px;
+}
+
+/* Summary cards */
+
+.summary-card {
+    padding: 25px;
+    border-radius: 12px;
+    color: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.summary-card h5 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.summary-card h2 {
+    font-weight: bold;
+}
+
+.balance {
+    background-color: #6259d9;
+}
+
+.income {
+    background-color: #16a085;
+}
+
+.expense {
+    background-color: #e76f51;
+}
+
+/* Transactions */
+
+.transaction-box {
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.transaction-box h4 {
+    font-weight: bold;
+}
+
+/* Login and Registration Pages */
+
+.auth-page {
+    background-color: #f4f6fb;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.auth-card {
+    background-color: white;
+    width: 100%;
+    max-width: 430px;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.auth-card h2 {
+    color: #6259d9;
+    font-weight: bold;
+}
+
+.auth-card .form-control {
+    padding: 11px;
+    border-radius: 8px;
+}
+
+.auth-card .btn-primary {
+    background-color: #6259d9;
+    border-color: #6259d9;
+    padding: 11px;
+    border-radius: 8px;
+}
+
+.auth-card .btn-primary:hover {
+    background-color: #4d43c2;
+}
